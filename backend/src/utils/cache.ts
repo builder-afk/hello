@@ -7,7 +7,7 @@ import NodeCache from 'node-cache';
  */
 const cache = new NodeCache({
   stdTTL: 600, // 10 minutes default TTL
-  checkperiod: 120, // Check for expired keys every 2 minutes
+  checkperiod: process.env.VERCEL ? 0 : 120, // Avoid background timer in serverless
   useClones: false, // Disable cloning for better performance (be careful with mutations)
 });
 

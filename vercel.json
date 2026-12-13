@@ -1,17 +1,36 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "services": {
-    "backend": {
-      "root": "backend",
-      "framework": "express"
-    }
-  },
+  "installCommand": "cd backend && npm install",
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": {
-        "service": "backend"
-      }
+      "source": "/account",
+      "destination": "/api/index?__path=/account"
+    },
+    {
+      "source": "/account/:path*",
+      "destination": "/api/index?__path=/account/:path*"
+    },
+    {
+      "source": "/auth/:path*",
+      "destination": "/api/index?__path=/auth/:path*"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "/api/index?__path=/api/:path*"
+    },
+    {
+      "source": "/health",
+      "destination": "/api/index?__path=/health"
+    },
+    {
+      "source": "/health/:path*",
+      "destination": "/api/index?__path=/health/:path*"
+    },
+    {
+      "source": "/cache/:path*",
+      "destination": "/api/index?__path=/cache/:path*"
     }
   ]
 }
