@@ -1,11 +1,14 @@
-import 'dotenv/config'; // must stay first: other modules read process.env when they load
+import './env'; // must stay first: other modules read process.env when they load
 import express, { Application } from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import compression from 'compression';
+import fs from 'fs';
 import path from 'path';
+
 import { initRedis } from './utils/redis';
 import { ensureAccountTables } from './utils/accountDb';
+import { hasDatabaseConfig, healthCheck as checkDbHealth } from './utils/dbPool';
 import authRoutes from './routes/auth';
 import protectedRoutes from './routes/protected';
 import accountRoutes from './routes/account';
@@ -13,19 +16,27 @@ import { cacheControl, noCache } from './middleware/cache';
 
 const app: Application = express();
 const PORT = process.env.PORT || 5000;
-const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
+const FRONTEND_URL = process.env.FRONTEND_URL;
 
-// Initialize Redis (non-blocking)
+app.set('trust proxy', 1);
+
+// Initialize Redis (non-blocking; skips when REDIS_URL is not set)
 initRedis().catch((error) => {
-  console.error('Redis initialization failed, using in-memory cache fallback:', error);
+  console.warn('Redis initialization failed, using in-memory cache fallback:', error?.message || error);
 });
 
-// Create the account tables up front (retried on the next account request if this fails)
-ensureAccountTables()
-  .then(() => console.log('Account database: connected'))
-  .catch((error) => {
-    console.error(`Account database: not connected (${error.message || error.code}). Check DATABASE_URL in backend/.env`);
-  });
+// Create the account tables up front when DB env vars are configured (retried on the next account request)
+if (hasDatabaseConfig()) {
+  ensureAccountTables()
+    .then(() => console.log('Account database (Supabase/PostgreSQL): connected'))
+    .catch((error) => {
+      console.error(
+        `Account database: not connected (${error.message || error.code || 'connection failed'}). Check DATABASE_URL in backend/.env`
+      );
+    });
+} else {
+  console.warn('Account database: DATABASE_URL is not set. Configure Supabase DATABASE_URL in backend/.env or environment variables.');
+}
 
 // Compression middleware - compresses responses with gzip/brotli
 app.use(compression({
@@ -43,7 +54,7 @@ app.use(compression({
 
 // CORS configuration
 app.use(cors({
-  origin: FRONTEND_URL,
+  origin: FRONTEND_URL ? FRONTEND_URL.split(',').map((origin) => origin.trim()) : true,
   credentials: true,
 }));
 
@@ -56,8 +67,32 @@ app.use('/account', noCache, accountRoutes);
 app.use(express.json());
 
 // Apply cache control to health endpoint (5 minute cache)
-app.get('/health', cacheControl(300), (req, res) => {
+app.get('/health', cacheControl(300), (_req, res) => {
   res.json({ success: true, message: 'Server is running' });
+});
+
+// Database health check (Supabase / PostgreSQL)
+app.get('/health/db', noCache, async (_req, res) => {
+  if (!hasDatabaseConfig()) {
+    res.status(503).json({
+      success: false,
+      database: 'unconfigured',
+      message: 'Supabase DATABASE_URL is not configured.',
+    });
+    return;
+  }
+
+  const healthy = await checkDbHealth();
+  if (!healthy) {
+    res.status(503).json({
+      success: false,
+      database: 'disconnected',
+      message: 'Failed to reach Supabase/PostgreSQL database.',
+    });
+    return;
+  }
+
+  res.json({ success: true, database: 'connected' });
 });
 
 // Cache statistics endpoint (for monitoring)
@@ -78,15 +113,26 @@ app.use('/auth', noCache, authRoutes);
 app.use('/api', noCache, protectedRoutes);
 
 // The website and admin portal. Only these paths are public: the project root also holds .env files
-const SITE_ROOT = path.join(__dirname, '..', '..');
+const SITE_ROOT =
+  [path.join(__dirname, '..', '..'), path.join(__dirname, '..'), process.cwd()].find((dir) =>
+    fs.existsSync(path.join(dir, 'index.html'))
+  ) || path.join(__dirname, '..', '..');
 app.get('/', (_req, res) => res.sendFile(path.join(SITE_ROOT, 'index.html')));
 app.get('/index.html', (_req, res) => res.sendFile(path.join(SITE_ROOT, 'index.html')));
 app.use('/assets', express.static(path.join(SITE_ROOT, 'assets'), { maxAge: '7d' }));
 app.use('/admin', express.static(path.join(SITE_ROOT, 'admin')));
 
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-  console.log(`Environment: ${process.env.NODE_ENV}`);
-  console.log(`Compression: enabled`);
-  console.log(`Cache: ${process.env.REDIS_URL ? 'Redis' : 'In-memory (fallback)'}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, (err?: Error) => {
+    if (err) {
+      console.error('Failed to start server:', err.message);
+      process.exit(1);
+    }
+    console.log(`Server is running on port ${PORT}`);
+    console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log('Compression: enabled');
+    console.log(`Cache: ${process.env.REDIS_URL ? 'Redis' : 'In-memory (fallback)'}`);
+  });
+}
+
+export default app;

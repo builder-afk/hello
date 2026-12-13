@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import axios from 'axios';
-import { generateTokenPair, verifyRefreshToken } from '../utils/jwt';
+import { generateTokenPair, verifyAccessToken, verifyRefreshToken } from '../utils/jwt';
 import { get, set } from '../utils/hybridCache';
 import { AuthResponse, GoogleUser } from '../types';
 
@@ -23,7 +23,7 @@ export async function googleAuth(req: Request, res: Response): Promise<void> {
 
     // Check cache first (5 minute cache for auth codes)
     const cacheKey = `google_auth_${code}`;
-    const cached = get<AuthResponse>(cacheKey);
+    const cached = await get<AuthResponse>(cacheKey);
     if (cached) {
       res.status(200).json(cached);
       return;
@@ -66,7 +66,7 @@ export async function googleAuth(req: Request, res: Response): Promise<void> {
     };
 
     // Cache the response for 5 minutes
-    set(cacheKey, response, 300);
+    await set(cacheKey, response, 300);
 
     res.status(200).json(response);
   } catch (error) {
@@ -145,7 +145,12 @@ export async function verifyToken(req: Request, res: Response): Promise<void> {
       return;
     }
 
-    const decoded = verifyRefreshToken(token);
+    let decoded;
+    try {
+      decoded = verifyAccessToken(token);
+    } catch {
+      decoded = verifyRefreshToken(token);
+    }
 
     res.status(200).json({
       success: true,

@@ -8,26 +8,87 @@
 
 import { Pool, PoolConfig } from 'pg';
 
-// PostgreSQL Pool Configuration
-// DATABASE_URL (e.g. the Neon connection string) wins over the separate DB_* settings
-const poolConfig: PoolConfig = process.env.DATABASE_URL
-  ? {
-      connectionString: process.env.DATABASE_URL,
-      max: 10,
-      idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: 15000, // Neon can take a moment to wake up when idle
+function isLocalHost(hostOrUrl: string): boolean {
+  return (
+    hostOrUrl.includes('localhost') ||
+    hostOrUrl.includes('127.0.0.1') ||
+    hostOrUrl.includes('::1')
+  );
+}
+
+/**
+ * Build PostgreSQL pool configuration dynamically from environment variables.
+ * Supports Supabase connection strings (DATABASE_URL / POSTGRES_URL / SUPABASE_DB_URL / DIRECT_URL)
+ * as well as Vercel Supabase / libpq (POSTGRES_* / PG*) and DB_* variables.
+ */
+function getPoolConfig(): PoolConfig {
+  const connectionString =
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.SUPABASE_DB_URL ||
+    process.env.DIRECT_URL ||
+    process.env.POSTGRES_URL_NON_POOLING;
+
+  const isServerless = Boolean(process.env.VERCEL);
+
+  if (connectionString) {
+    const useSsl = !isLocalHost(connectionString) && !connectionString.includes('sslmode=disable');
+    let normalizedUrl = connectionString;
+
+    // For Supabase pooler / remote hosts with sslmode=require (without explicit verify-full),
+    // add uselibpqcompat=true so pg v8 skips the deprecation warning and allows Supabase pooler certs.
+    if (
+      useSsl &&
+      /[?&]sslmode=(prefer|require)\b/.test(normalizedUrl) &&
+      !normalizedUrl.includes('uselibpqcompat=')
+    ) {
+      normalizedUrl += normalizedUrl.includes('?') ? '&uselibpqcompat=true' : '?uselibpqcompat=true';
     }
-  : {
-  host: process.env.DB_HOST || 'localhost',
-  port: parseInt(process.env.DB_PORT || '5432'),
-  database: process.env.DB_NAME || 'petalyx',
-  user: process.env.DB_USER || 'postgres',
-  password: process.env.DB_PASSWORD || 'password',
-  max: parseInt(process.env.DB_POOL_MAX || '20'), // Maximum pool size
-  min: parseInt(process.env.DB_POOL_MIN || '2'), // Minimum pool size
-  idleTimeoutMillis: parseInt(process.env.DB_IDLE_TIMEOUT || '30000'), // 30 seconds
-  connectionTimeoutMillis: parseInt(process.env.DB_CONN_TIMEOUT || '2000'), // 2 seconds
-};
+
+    return {
+      connectionString: normalizedUrl,
+      ...(useSsl && !normalizedUrl.includes('sslmode=') ? { ssl: { rejectUnauthorized: false } } : {}),
+      max: parseInt(process.env.DB_POOL_MAX || (isServerless ? '5' : '10'), 10),
+      idleTimeoutMillis: parseInt(process.env.DB_IDLE_TIMEOUT || '30000', 10),
+      connectionTimeoutMillis: parseInt(process.env.DB_CONN_TIMEOUT || '15000', 10),
+    };
+  }
+
+  const host = process.env.POSTGRES_HOST || process.env.PGHOST || process.env.DB_HOST || 'localhost';
+  const port = parseInt(process.env.POSTGRES_PORT || process.env.PGPORT || process.env.DB_PORT || '5432', 10);
+  const database = process.env.POSTGRES_DATABASE || process.env.PGDATABASE || process.env.DB_NAME || 'postgres';
+  const user = process.env.POSTGRES_USER || process.env.PGUSER || process.env.DB_USER || 'postgres';
+  const password = process.env.POSTGRES_PASSWORD || process.env.PGPASSWORD || process.env.DB_PASSWORD || 'password';
+  const sslMode = process.env.PGSSLMODE;
+  const useSsl = !isLocalHost(host) && sslMode !== 'disable';
+
+  return {
+    host,
+    port,
+    database,
+    user,
+    password,
+    ...(useSsl
+      ? { ssl: sslMode === 'verify-full' ? true : { rejectUnauthorized: false } }
+      : {}),
+    max: parseInt(process.env.DB_POOL_MAX || (isServerless ? '5' : '10'), 10),
+    idleTimeoutMillis: parseInt(process.env.DB_IDLE_TIMEOUT || '30000', 10),
+    connectionTimeoutMillis: parseInt(process.env.DB_CONN_TIMEOUT || (useSsl ? '15000' : '5000'), 10),
+  };
+}
+
+export function hasDatabaseConfig(): boolean {
+  return Boolean(
+    process.env.DATABASE_URL ||
+      process.env.POSTGRES_URL ||
+      process.env.SUPABASE_DB_URL ||
+      process.env.DIRECT_URL ||
+      process.env.POSTGRES_URL_NON_POOLING ||
+      process.env.POSTGRES_HOST ||
+      process.env.PGHOST ||
+      process.env.DB_HOST
+  );
+}
 
 let pool: Pool | null = null;
 
@@ -36,7 +97,7 @@ let pool: Pool | null = null;
  */
 export function initPool(): Pool {
   if (!pool) {
-    pool = new Pool(poolConfig);
+    pool = new Pool(getPoolConfig());
 
     pool.on('error', (err: Error) => {
       // Expected when the server drops an idle connection; the pool opens a new one when needed
@@ -92,8 +153,8 @@ export async function query<T = any>(
       rows: result.rows,
       rowCount: result.rowCount || 0,
     };
-  } catch (error) {
-    console.error('Database query error:', error);
+  } catch (error: any) {
+    console.error('Database query error:', error?.message || error?.code || error);
     throw error;
   }
 }
@@ -188,6 +249,7 @@ export async function healthCheck(): Promise<boolean> {
 export default {
   initPool,
   getPool,
+  hasDatabaseConfig,
   query,
   transaction,
   getPoolStats,

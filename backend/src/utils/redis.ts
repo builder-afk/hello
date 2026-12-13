@@ -8,28 +8,31 @@ import { createClient, RedisClientType } from 'redis';
 let redisClient: RedisClientType | null = null;
 let isRedisAvailable = false;
 
-const REDIS_URL = process.env.REDIS_URL || 'redis://localhost:6379';
-
 /**
- * Initialize Redis connection
+ * Initialize Redis connection (only when REDIS_URL is configured)
  */
 export async function initRedis(): Promise<void> {
+  const redisUrl = process.env.REDIS_URL?.trim();
+  if (!redisUrl) {
+    isRedisAvailable = false;
+    return;
+  }
+
   try {
     redisClient = createClient({
-      url: REDIS_URL,
+      url: redisUrl,
       socket: {
         reconnectStrategy: (retries) => {
-          if (retries > 10) {
-            console.error('Redis reconnection failed after 10 retries');
+          if (retries >= 3) {
             return new Error('Redis reconnection failed');
           }
-          return Math.min(retries * 100, 3000);
+          return Math.min((retries + 1) * 200, 1000);
         },
       },
     });
 
     redisClient.on('error', (err) => {
-      console.error('Redis Client Error:', err);
+      console.warn('Redis unavailable, using in-memory cache fallback:', err.message || err);
       isRedisAvailable = false;
     });
 
@@ -45,8 +48,8 @@ export async function initRedis(): Promise<void> {
 
     await redisClient.connect();
     isRedisAvailable = true;
-  } catch (error) {
-    console.error('Failed to initialize Redis:', error);
+  } catch (error: any) {
+    console.warn('Redis initialization failed, using in-memory cache fallback:', error?.message || error);
     isRedisAvailable = false;
     redisClient = null;
   }

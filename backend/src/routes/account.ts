@@ -1,5 +1,6 @@
 import express, { NextFunction, Request, Response, Router } from 'express';
 import { ensureAccountTables } from '../utils/accountDb';
+import { hasDatabaseConfig } from '../utils/dbPool';
 import {
   changePassword,
   getWorkspace,
@@ -17,6 +18,13 @@ const router = Router();
 router.use(express.json({ limit: '5mb' }));
 
 router.use(async (_req, res, next) => {
+  if (!hasDatabaseConfig()) {
+    res.status(503).json({
+      success: false,
+      message: 'Database is not configured. Set DATABASE_URL in backend/.env or environment variables.',
+    });
+    return;
+  }
   try {
     await ensureAccountTables();
   } catch {
