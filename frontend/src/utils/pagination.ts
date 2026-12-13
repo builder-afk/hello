@@ -117,11 +117,7 @@ export function setupInfiniteScroll(
   callback: () => void,
   options: InfiniteScrollOptions = {}
 ): () => void {
-<<<<<<< HEAD
   const { threshold = 0, rootMargin = '0px' } = options;
-=======
-  const { threshold = 100, rootMargin = '0px' } = options;
->>>>>>> 4e5ce8282a5d9078d90b5bbd30c7a32b1d02fe00
 
   const observer = new IntersectionObserver(
     (entries) => {
@@ -131,11 +127,7 @@ export function setupInfiniteScroll(
     },
     {
       rootMargin,
-<<<<<<< HEAD
       threshold,
-=======
-      threshold: 0, // Trigger as soon as element is visible
->>>>>>> 4e5ce8282a5d9078d90b5bbd30c7a32b1d02fe00
     }
   );
 

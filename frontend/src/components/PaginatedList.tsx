@@ -146,11 +146,7 @@ export function InfiniteScrollList({
   const [data, setData] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
-<<<<<<< HEAD
   const [page, setPage] = useState(1);
-=======
-  const [cursor, setCursor] = useState<string | undefined>();
->>>>>>> 4e5ce8282a5d9078d90b5bbd30c7a32b1d02fe00
   const [error, setError] = useState<string | null>(null);
 
   const loadMore = useCallback(async () => {
@@ -160,28 +156,17 @@ export function InfiniteScrollList({
     setError(null);
 
     try {
-<<<<<<< HEAD
       const response = await fetchData(page, pageSize);
       setData((prev) => [...prev, ...response.data]);
       setHasMore(response.pagination.hasNext);
       setPage(response.pagination.page + 1);
-=======
-      const response = await fetchData(pagination.page, pageSize);
-      setData((prev) => [...prev, ...response.data]);
-      setHasMore(response.pagination.hasNext);
-      setCursor(response.pagination.nextCursor);
->>>>>>> 4e5ce8282a5d9078d90b5bbd30c7a32b1d02fe00
     } catch (err) {
       setError('Failed to load more data');
       console.error('Error loading more data:', err);
     } finally {
       setLoading(false);
     }
-<<<<<<< HEAD
   }, [fetchData, page, pageSize, hasMore, loading]);
-=======
-  }, [fetchData, pageSize, hasMore, loading]);
->>>>>>> 4e5ce8282a5d9078d90b5bbd30c7a32b1d02fe00
 
   useEffect(() => {
     loadMore();
