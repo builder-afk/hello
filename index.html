@@ -1,0 +1,2885 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Petalyx — All-in-One Gym Management Software</title>
+  <meta name="description"
+    content="Petalyx is the all-in-one gym management software to handle memberships, payments, renewals, automated WhatsApp reminders, attendance, and trainer management in one platform.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="image" type="image/webp" href="assets/hero-poster.webp" fetchpriority="high">
+  <!-- Fonts load without blocking the first paint -->
+  <link rel="stylesheet" media="print" onload="this.media='all'"
+    href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@1,500;1,600&display=swap">
+  <noscript>
+    <link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@1,500;1,600&display=swap">
+  </noscript>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script defer src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+  <style>
+    :root {
+      --ink: #121410;
+      --olive: #4d6a10;
+      --green: #6f9a0c;
+      --lime: #b4cd52;
+      --pill: #e7efcf;
+      --line: #eef0ea;
+      --bg: #fff;
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background: #e9eee0;
+    }
+
+    html.lenis,
+    html.lenis body {
+      height: auto;
+    }
+
+    .lenis.lenis-smooth {
+      scroll-behavior: auto !important;
+    }
+
+    body {
+      font-family: "Inter Tight", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: transparent;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    img,
+    video {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Shared Components */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--pill);
+      color: #2c3a10;
+      letter-spacing: 0.01em;
+      line-height: 1;
+      width: fit-content;
+    }
+
+    .h2 {
+      font-size: clamp(26px, 3.1vw, 44px);
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      text-align: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: var(--olive);
+      color: #f3f8e4;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 6px rgba(60, 80, 10, 0.25);
+      transition: transform 0.3s ease, background 0.3s ease;
+      cursor: pointer;
+      border: none;
+      outline: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      background: #5a7c14;
+    }
+
+    .w {
+      display: inline-block;
+    }
+
+    .glass {
+      position: absolute;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      pointer-events: none;
+    }
+
+    .grid-sq {
+      position: absolute;
+      border: 1px solid #edf0e8;
+      border-radius: 10px;
+      pointer-events: none;
+    }
+
+    /* Keyframes */
+    @keyframes driftA {
+      from {
+        transform: translateX(0) translateY(0);
+      }
+
+      to {
+        transform: translateX(26px) translateY(4px);
+      }
+    }
+
+    @keyframes driftB {
+      from {
+        transform: translateX(0) translateY(0);
+      }
+
+      to {
+        transform: translateX(-30px) translateY(6px);
+      }
+    }
+
+    .drift-a {
+      animation: driftA 14s ease-in-out infinite alternate;
+    }
+
+    .drift-b {
+      animation: driftB 17s ease-in-out infinite alternate;
+    }
+
+    /* Decorative squares: opacity-only pulse, runs on the compositor */
+    @keyframes squarePulse {
+      from {
+        opacity: var(--from, 0);
+      }
+
+      to {
+        opacity: var(--to, 1);
+      }
+    }
+
+    .pulse-sq {
+      animation: squarePulse 2s ease-in-out infinite alternate;
+    }
+
+    /* Pause looping animations in sections that are off screen */
+    .offscreen *,
+    .offscreen *::before,
+    .offscreen *::after {
+      animation-play-state: paused !important;
+    }
+
+    /* Structure */
+    #app {
+      position: relative;
+      z-index: 1;
+      background: #fff;
+      transform-origin: 50% 50vh;
+      overflow: clip;
+    }
+
+    /* ==================================================
+       4a. HERO
+    ================================================== */
+    section.hero#hero {
+      position: relative;
+      height: 100vh;
+      min-height: 620px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .nav {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 44px;
+      padding: 5px 5px 5px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 6px 18px rgba(0, 0, 0, 0.06);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+    }
+
+    .brand svg {
+      width: 30px;
+      height: 22px;
+      display: block;
+    }
+
+    .nav-tag {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      background: var(--pill);
+      color: #2b3910;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      margin-left: 2px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #2a3410;
+    }
+
+    .nav-links a {
+      transition: color 0.2s;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover {
+      color: var(--olive);
+    }
+
+    .cloud {
+      position: absolute;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .cloud.cloud-l {
+      top: -3%;
+      left: -5%;
+      width: min(44vw, 640px);
+    }
+
+    .cloud.cloud-r {
+      top: 2%;
+      right: -6%;
+      width: min(42vw, 620px);
+    }
+
+    .cloud img {
+      width: 100%;
+      height: auto;
+    }
+
+    h1#heroTitle {
+      position: absolute;
+      z-index: 6;
+      top: 31%;
+      left: 0;
+      right: 0;
+      width: 100%;
+      text-align: center;
+      font-size: clamp(34px, 5.2vw, 76px);
+      font-weight: 400;
+      letter-spacing: -0.045em;
+      line-height: 1.04;
+      padding: 0 16px;
+      pointer-events: none;
+    }
+
+    h1#heroTitle em {
+      color: var(--olive);
+      font-style: italic;
+      font-weight: 500;
+    }
+
+    .hero-tagline {
+      position: absolute;
+      z-index: 6;
+      top: 48%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(680px, 92%);
+      text-align: center;
+      font-size: clamp(14px, 1.45vw, 18px);
+      line-height: 1.5;
+      color: #2b3512;
+      font-weight: 500;
+      pointer-events: none;
+    }
+
+    .hero-badge-row {
+      position: absolute;
+      z-index: 7;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      padding: 9px 20px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #1e2610;
+      box-shadow: 0 8px 24px rgba(20, 30, 5, 0.08);
+      white-space: nowrap;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      animation: pulseGreen 2s infinite;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulseGreen {
+      0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      }
+
+      70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 7px rgba(34, 197, 94, 0);
+      }
+
+      100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+      }
+    }
+
+    .hero-media {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 72%;
+      z-index: 2;
+      mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+    }
+
+    .hero-media video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 70%;
+    }
+
+    .hero-glass {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* ==================================================
+       4b. STATS
+    ================================================== */
+    section.stats#stats {
+      position: relative;
+      height: 100vh;
+      min-height: 680px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .sq-field {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 42%;
+      z-index: 1;
+      pointer-events: none;
+      mask-image: linear-gradient(#000, transparent);
+      -webkit-mask-image: linear-gradient(#000, transparent);
+    }
+
+    .tree-wrap {
+      position: absolute;
+      z-index: 2;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: -2%;
+      width: min(340px, 58vw);
+      pointer-events: none;
+    }
+
+    .tree-wrap img.tree {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .stats-inner {
+      position: relative;
+      z-index: 3;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      padding: 0 16px;
+      text-align: center;
+    }
+
+    .cards {
+      position: relative;
+      z-index: 4;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      width: min(880px, 100%);
+    }
+
+    .card {
+      height: 150px;
+      padding: 18px 22px;
+      border-radius: var(--radius);
+      background: var(--lime);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      mask: radial-gradient(circle 17px at 0 55%, #0000 97%, #000) left/51% 100% no-repeat,
+        radial-gradient(circle 17px at 100% 55%, #0000 97%, #000) right/51% 100% no-repeat;
+      -webkit-mask: radial-gradient(circle 17px at 0 55%, #0000 97%, #000) left/51% 100% no-repeat,
+        radial-gradient(circle 17px at 100% 55%, #0000 97%, #000) right/51% 100% no-repeat;
+    }
+
+    .card-label {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: #2a3410;
+      letter-spacing: 0.02em;
+    }
+
+    .card b {
+      font-size: clamp(30px, 3.4vw, 44px);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      color: #151a08;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .cards-shadow {
+      width: min(820px, 94%);
+      height: 10px;
+      margin-top: -18px;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, rgba(0, 0, 0, 0.08), transparent);
+      z-index: 3;
+    }
+
+    .logos-wrap {
+      position: relative;
+      width: min(860px, 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .band#band {
+      position: absolute;
+      z-index: 5;
+      left: 50%;
+      transform: translateX(-50%);
+      top: -6px;
+      width: min(340px, 58vw);
+      height: 64px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.12);
+      mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+      pointer-events: none;
+    }
+
+    .logos {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      width: min(860px, 100%);
+      padding: 6px 10px;
+      color: #151515;
+    }
+
+    .logo-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+    }
+
+    .logo-item.zapier {
+      font-weight: 400;
+    }
+
+    .logo-item.notion {
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    /* ==================================================
+       4c. HUMAN-IN-THE-LOOP HOVER ACCORDION
+    ================================================== */
+    section.loop#loop {
+      position: relative;
+      height: 100vh;
+      min-height: 680px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .loop-cloud {
+      position: absolute;
+      z-index: 3;
+      top: 4vh;
+      left: -4vw;
+      width: min(36vw, 520px);
+      pointer-events: none;
+    }
+
+    .loop-cloud img {
+      width: 100%;
+      height: auto;
+    }
+
+    .loop-head {
+      position: absolute;
+      z-index: 4;
+      top: 9vh;
+      left: 0;
+      right: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      padding: 0 16px;
+      pointer-events: none;
+    }
+
+    .track#track {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      display: flex;
+    }
+
+    .panel {
+      position: relative;
+      flex: 0 0 clamp(96px, 11vw, 170px);
+      height: 100%;
+      overflow: hidden;
+      border-right: 1px solid var(--line);
+      cursor: pointer;
+      outline: none;
+      transition: flex-grow 0.9s cubic-bezier(0.77, 0, 0.18, 1);
+    }
+
+    .panel:last-child {
+      border-right: none;
+    }
+
+    .panel.is-active {
+      flex-grow: 1;
+      cursor: default;
+    }
+
+    .panel-in {
+      position: absolute;
+      left: clamp(14px, 1.8vw, 28px);
+      bottom: 10vh;
+      display: flex;
+      align-items: flex-end;
+      gap: clamp(16px, 2vw, 30px);
+      width: max-content;
+    }
+
+    .num {
+      font-size: clamp(170px, 36vh, 380px);
+      font-weight: 600;
+      line-height: 0.74;
+      letter-spacing: -0.07em;
+      user-select: none;
+    }
+
+    .panel:nth-child(1) .num {
+      color: var(--olive);
+    }
+
+    .panel:nth-child(2) .num {
+      color: var(--green);
+    }
+
+    .panel:nth-child(3) .num {
+      color: var(--lime);
+    }
+
+    .step {
+      position: relative;
+      width: min(400px, 30vw);
+      padding-bottom: 4px;
+      opacity: 0;
+      transform: translateX(-24px);
+      filter: blur(6px);
+      transition: opacity 0.4s ease, transform 0.5s ease, filter 0.4s ease;
+    }
+
+    .panel.is-active .step {
+      opacity: 1;
+      transform: none;
+      filter: none;
+      transition: opacity 0.7s 0.4s ease, transform 0.9s 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.7s 0.4s ease;
+    }
+
+    .step h3 {
+      font-size: clamp(20px, 1.7vw, 26px);
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .step p {
+      font-size: 14px;
+      line-height: 1.4;
+      color: #2b2e27;
+    }
+
+    .mini-cloud {
+      position: absolute;
+      left: -10%;
+      bottom: calc(100% + clamp(70px, 13vh, 150px));
+      width: min(18vw, 250px);
+      max-width: none;
+      pointer-events: none;
+      animation: driftA 9s ease-in-out infinite alternate;
+    }
+
+    /* ==================================================
+       4c-2. FEATURES GRID (GYM OPERATIONS HUB)
+    ================================================== */
+    section.features#features {
+      position: relative;
+      padding: 110px 4vw 100px;
+      background: #fcfdf9;
+      border-top: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .features-head {
+      max-width: 820px;
+      margin: 0 auto 56px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    .feature-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 30px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 18px rgba(30, 45, 10, 0.04);
+      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+      position: relative;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 36px rgba(30, 45, 10, 0.08);
+      border-color: #d8e4bd;
+    }
+
+    .feature-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--pill);
+      color: var(--olive);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .feature-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .feature-card h3 {
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      margin-bottom: 10px;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .feature-card p {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #3b4330;
+      margin-bottom: 16px;
+    }
+
+    .feature-badge-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--olive);
+      background: #f1f6e5;
+      padding: 4px 10px;
+      border-radius: 999px;
+      width: fit-content;
+      margin-top: 14px;
+    }
+
+    /* WhatsApp Interactive preview inside feature card */
+    .wa-preview-box {
+      background: #eef6e8;
+      border: 1px solid #d4e8be;
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
+    .wa-header {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      color: #128c7e;
+      margin-bottom: 7px;
+      font-size: 11.5px;
+    }
+
+    .wa-bubble {
+      background: #fff;
+      border-radius: 10px;
+      padding: 9px 11px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      line-height: 1.4;
+      color: #1e2612;
+      font-size: 11.5px;
+    }
+
+    .wa-btn {
+      display: block;
+      text-align: center;
+      background: #25d366;
+      color: #fff;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      margin-top: 8px;
+      text-decoration: none;
+      font-size: 11px;
+    }
+
+    /* Attendance Mini Widget */
+    .att-preview-box {
+      background: #f7f9f3;
+      border: 1px solid #e1e9d2;
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+
+    .att-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px dashed #dce5cf;
+      font-size: 11.5px;
+    }
+
+    .att-row:last-child {
+      border-bottom: none;
+    }
+
+    .att-status {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .att-status.granted {
+      background: #d7f5c2;
+      color: #226b0a;
+    }
+
+    .att-status.denied {
+      background: #fed7d7;
+      color: #9b1c1c;
+    }
+
+    /* ==================================================
+       4c-3. ROI CALCULATOR
+    ================================================== */
+    section.calculator#calculator {
+      position: relative;
+      padding: 90px 4vw;
+      background: #fff;
+      border-top: 1px solid var(--line);
+    }
+
+    .calc-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      background: #fbfdf7;
+      border: 1px solid #e5ecd8;
+      border-radius: 26px;
+      padding: clamp(28px, 4vw, 54px);
+      box-shadow: 0 10px 40px rgba(40, 60, 10, 0.05);
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 36px;
+      align-items: center;
+      margin-top: 36px;
+    }
+
+    .calc-sliders {
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .slider-val {
+      font-weight: 700;
+      color: var(--olive);
+      font-size: 15px;
+      background: var(--pill);
+      padding: 3px 12px;
+      border-radius: 999px;
+    }
+
+    .range-input {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8d3;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .range-input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--olive);
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(77, 106, 16, 0.4);
+      transition: transform 0.15s ease;
+    }
+
+    .range-input::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .calc-results {
+      background: #fff;
+      border: 1px solid #e1e9d2;
+      border-radius: 20px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
+    }
+
+    .calc-res-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-bottom: 14px;
+      border-bottom: 1px dashed #e3ebd6;
+    }
+
+    .calc-res-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .res-label {
+      font-size: 12px;
+      color: #555e42;
+      font-weight: 500;
+    }
+
+    .res-num {
+      font-size: clamp(26px, 2.5vw, 34px);
+      font-weight: 700;
+      color: var(--olive);
+      letter-spacing: -0.03em;
+    }
+
+    /* ==================================================
+       4c-4. PRODUCT SPONSORSHIP PACKS
+    ================================================== */
+    section.pricing-plans-section {
+      position: relative;
+      padding: 100px 4vw 90px;
+      background: #fbfbf9;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .pricing-header-wrap {
+      text-align: center;
+      max-width: 820px;
+      margin: 0 auto 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .pricing-main-title {
+      font-size: clamp(34px, 4vw, 54px);
+      font-weight: 500;
+      line-height: 1.1;
+      color: var(--ink);
+      letter-spacing: -0.03em;
+      margin-bottom: 14px;
+    }
+
+    .pricing-title-italic {
+      font-family: "Playfair Display", "Newsreader", "Georgia", serif;
+      font-style: italic;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    .pricing-sub-desc {
+      font-size: clamp(14px, 1.4vw, 17px);
+      color: #555e42;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    /* 2-Card Grid */
+    .pricing-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+      max-width: 880px;
+      margin: 0 auto;
+      align-items: stretch;
+    }
+
+    @media (max-width: 820px) {
+      .pricing-cards-grid {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+      }
+    }
+
+    .p-card {
+      border-radius: 24px;
+      padding: 38px 30px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .p-card:hover {
+      transform: translateY(-4px);
+    }
+
+    /* Card 1: Starter */
+    .p-card.starter {
+      background: #ffffff;
+      border: 1.5px solid #e5e7eb;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+    }
+
+    /* Card 2: Pro (Dark theme) */
+    .p-card.pro {
+      background: #11120e;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Card internals */
+    .p-card-top {
+      margin-bottom: 28px;
+    }
+
+    .p-card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .p-card-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .p-card.pro .p-card-title {
+      color: #ffffff;
+    }
+
+    .popular-badge {
+      background: #d4f04d;
+      color: #121410;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .p-card-desc {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #6b7280;
+      margin-bottom: 24px;
+      min-height: 40px;
+    }
+
+    .p-card.pro .p-card-desc {
+      color: #9ca3af;
+    }
+
+    /* Price row */
+    .p-card-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+
+    .p-currency {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.03em;
+    }
+
+    .p-card.pro .p-currency {
+      color: #ffffff;
+    }
+
+    .p-amount {
+      font-size: clamp(38px, 3.4vw, 46px);
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .p-card.pro .p-amount {
+      color: #ffffff;
+    }
+
+    .p-interval {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #6b7280;
+      margin-left: 2px;
+    }
+
+    .p-card.pro .p-interval {
+      color: #9ca3af;
+    }
+
+    .p-subprice {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 22px;
+      font-weight: 500;
+    }
+
+    .p-card.pro .p-subprice {
+      color: #9ca3af;
+    }
+
+    /* Badges row */
+    .p-badges-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .p-pill-badge {
+      background: #f3f4f6;
+      color: #374151;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .p-card.pro .p-pill-badge {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e5e7eb;
+    }
+
+    /* Features list */
+    .p-features-heading {
+      font-size: 13px;
+      font-weight: 700;
+      color: #121410;
+      margin-bottom: 14px;
+    }
+
+    .p-card.pro .p-features-heading {
+      color: #ffffff;
+    }
+
+    .p-features-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .p-features-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #374151;
+    }
+
+    .p-card.pro .p-features-list li {
+      color: #d1d5db;
+    }
+
+    .p-check-icon {
+      color: #121410;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .p-card.pro .p-check-icon {
+      color: #ffffff;
+    }
+
+    /* Action Buttons */
+    .p-card-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      border: none;
+      cursor: pointer;
+      letter-spacing: 0.01em;
+    }
+
+    .p-card-btn.dark-btn {
+      background: #121410;
+      color: #ffffff;
+    }
+
+    .p-card-btn.dark-btn:hover {
+      background: #23271f;
+      transform: translateY(-1px);
+    }
+
+    .p-card-btn.lime-btn {
+      background: #d4f04d;
+      color: #121410;
+    }
+
+    .p-card-btn.lime-btn:hover {
+      background: #c3e238;
+      transform: translateY(-1px);
+    }
+
+    /* Bottom Disclaimer */
+    .pricing-bottom-disclaimer {
+      text-align: center;
+      font-size: 12.5px;
+      color: #6b7280;
+      margin-top: 36px;
+      font-weight: 500;
+    }
+
+    /* ==================================================
+       4c-5. FAQ SECTION
+    ================================================== */
+    section.faq#faq {
+      position: relative;
+      padding: 90px 4vw 100px;
+      background: #fff;
+      border-top: 1px solid var(--line);
+    }
+
+    .faq-list {
+      max-width: 820px;
+      margin: 40px auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .faq-item {
+      background: #fbfdf8;
+      border: 1px solid #e3ead6;
+      border-radius: 16px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .faq-item:hover {
+      border-color: #cbd9b3;
+    }
+
+    .faq-q {
+      padding: 20px 24px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .faq-q svg {
+      width: 18px;
+      height: 18px;
+      color: var(--olive);
+      transition: transform 0.3s ease;
+    }
+
+    .faq-item.is-open .faq-q svg {
+      transform: rotate(180deg);
+    }
+
+    .faq-a {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, padding 0.35s ease;
+      padding: 0 24px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #3b4528;
+    }
+
+    .faq-item.is-open .faq-a {
+      max-height: 220px;
+      padding: 0 24px 20px;
+    }
+
+    /* ==================================================
+       DEMO MODAL DIALOG
+    ================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 22, 10, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-backdrop.is-active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-dialog {
+      background: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 24px;
+      width: min(520px, 100%);
+      padding: 34px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.2);
+      transform: translateY(20px) scale(0.96);
+      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+      position: relative;
+    }
+
+    .modal-backdrop.is-active .modal-dialog {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      background: #edf1e2;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #333;
+      transition: background 0.2s;
+    }
+
+    .modal-close:hover {
+      background: #dbe4cc;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #2b3512;
+    }
+
+    .form-input {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #dbe2cd;
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+      background: #fbfdf8;
+      transition: border-color 0.2s;
+    }
+
+    .form-input:focus {
+      border-color: var(--olive);
+      background: #fff;
+    }
+
+    /* ==================================================
+       4d. CTA
+    ================================================== */
+    section.cta#cta {
+      position: relative;
+      height: 110vh;
+      min-height: 720px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .cta-img {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 78%;
+      mask-image: linear-gradient(to bottom, transparent 0, #000 24%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%);
+      z-index: 2;
+    }
+
+    .cta-img img#ctaImg {
+      width: 100%;
+      height: 118%;
+      object-fit: cover;
+      object-position: center 60%;
+    }
+
+    .petals#petals {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .petal {
+      position: absolute;
+      top: -20px;
+      width: 10px;
+      height: 8px;
+      border-radius: 80% 0 80% 0;
+      background: #f6c4d6;
+      opacity: 0.85;
+      animation: fall linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes fall {
+      from {
+        transform: translate(0, 0) rotate(0deg) scale(var(--scale, 1));
+      }
+
+      to {
+        transform: translate(var(--dx), 110vh) rotate(540deg) scale(var(--scale, 1));
+      }
+    }
+
+    .cta-card#ctaCard {
+      position: absolute;
+      z-index: 4;
+      left: 50%;
+      top: 30%;
+      transform: translateX(-50%);
+      width: min(680px, calc(100% - 32px));
+      padding: 46px 28px 54px;
+      text-align: center;
+      border-radius: 26px;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.75) 35%, rgba(255, 255, 255, 0.12) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(16px) saturate(1.1);
+      -webkit-backdrop-filter: blur(16px) saturate(1.1);
+      box-shadow: 0 30px 60px rgba(10, 20, 60, 0.18);
+    }
+
+    .cta-card .h2 {
+      margin: 16px 0 10px;
+      font-size: clamp(24px, 2.8vw, 38px);
+    }
+
+    .cta-card p {
+      font-size: 14px;
+      color: #1d2230;
+      margin-bottom: 20px;
+      line-height: 1.45;
+    }
+
+    /* ==================================================
+       4e. FOOTER
+    ================================================== */
+    footer#footer {
+      background: var(--lime);
+      padding: 34px 4vw 22px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      row-gap: 22px;
+    }
+
+    .f-logo-wrap {
+      display: flex;
+      align-items: center;
+    }
+
+    .f-logo {
+      width: 72px;
+      height: 72px;
+      overflow: visible;
+      display: block;
+      cursor: pointer;
+    }
+
+    nav.f-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      font-size: 13px;
+      color: #1d240c;
+      font-weight: 500;
+    }
+
+    nav.f-links a:hover {
+      text-decoration: underline;
+    }
+
+    .f-social {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      justify-self: end;
+      color: #1d240c;
+    }
+
+    .f-social a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.2s;
+    }
+
+    .f-social a:hover {
+      opacity: 0.75;
+    }
+
+    .f-social svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .f-copy {
+      grid-column: 1 / -1;
+      text-align: center;
+      font-size: 11px;
+      color: #2a330f;
+    }
+
+    /* ==================================================
+       6. RESPONSIVE
+    ================================================== */
+    @media (max-width: 900px) {
+      .nav {
+        gap: 24px;
+      }
+
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      .card {
+        height: 120px;
+        padding: 14px 18px;
+      }
+
+      .logos {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 14px 26px;
+      }
+
+      .logo-item {
+        font-size: 17px !important;
+      }
+
+      section.stats#stats {
+        height: auto;
+        min-height: 100vh;
+        padding: 90px 0 300px;
+      }
+
+      .tree-wrap {
+        bottom: 0;
+      }
+
+      .band#band {
+        display: none;
+      }
+
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 760px) {
+      .hero-tagline {
+        top: 44%;
+        font-size: 13.5px;
+      }
+
+      .hero-badge-row {
+        bottom: 14px;
+        font-size: 11px;
+        padding: 6px 14px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      section.features#features {
+        padding: 70px 16px 60px;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      section.hero#hero {
+        height: 100svh;
+        min-height: 560px;
+      }
+
+      h1#heroTitle {
+        top: 26%;
+      }
+
+      .hero-media {
+        height: 66%;
+        mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
+      }
+
+      .hero-media video {
+        object-position: 38% 100%;
+        transform: scale(1.12);
+        transform-origin: 50% 100%;
+      }
+
+      .cloud.cloud-l {
+        width: 70vw;
+        left: -18vw;
+        top: 6%;
+      }
+
+      .cloud.cloud-r {
+        width: 66vw;
+        right: -20vw;
+        top: 10%;
+      }
+
+      .nav {
+        top: 16px;
+        gap: 18px;
+        padding-left: 12px;
+      }
+
+      .brand {
+        font-size: 19px;
+      }
+
+      section.loop#loop {
+        height: auto;
+        min-height: 0;
+        padding: 12vh 0 40px;
+      }
+
+      .loop-head {
+        position: relative;
+        top: auto;
+        padding-bottom: 20px;
+      }
+
+      .loop-cloud {
+        width: 62vw;
+        left: -14vw;
+        top: 2vh;
+        opacity: 0.9;
+      }
+
+      .track#track {
+        position: relative;
+        inset: auto;
+        flex-direction: column;
+        margin-top: 40px;
+      }
+
+      .panel {
+        flex: none;
+        height: auto;
+        overflow: visible;
+        border-right: none;
+        border-top: 1px solid var(--line);
+        cursor: auto;
+      }
+
+      .panel-in {
+        position: relative;
+        left: auto;
+        bottom: auto;
+        width: auto;
+        padding: 28px 16px;
+        gap: 18px;
+        align-items: flex-start;
+      }
+
+      .num {
+        font-size: 150px;
+        line-height: 0.8;
+      }
+
+      .step {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+        width: auto;
+      }
+
+      .mini-cloud {
+        display: none;
+      }
+
+      section.cta#cta {
+        height: auto;
+        min-height: 0;
+        padding: 60px 0 0;
+      }
+
+      .cta-img {
+        position: relative;
+        height: 92vh;
+        min-height: 620px;
+      }
+
+      .cta-img img#ctaImg {
+        object-position: 30% 60%;
+      }
+
+      .cta-card#ctaCard {
+        top: 120px;
+        padding: 34px 18px 42px;
+      }
+
+      footer#footer {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+        gap: 20px;
+      }
+
+      .f-logo-wrap {
+        justify-content: center;
+      }
+
+      nav.f-links {
+        flex-wrap: wrap;
+        gap: 18px;
+      }
+
+      .f-social {
+        justify-self: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .drift-a,
+      .drift-b,
+      .petal,
+      .pulse-sq {
+        animation: none !important;
+      }
+
+      .step {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Main Application Wrapper -->
+  <div id="app">
+
+    <!-- 4a. HERO -->
+    <section class="hero" id="hero">
+      <nav class="nav">
+        <a href="#hero" class="brand" aria-label="Petalyx home">
+          <svg viewBox="0 0 30 22">
+            <circle cx="4" cy="17" r="3.6" fill="currentColor" />
+            <path d="M10.5 18.5 16.8 5.2 25.5 18.5" fill="none" stroke="currentColor" stroke-width="5.4"
+              stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Hello</span>
+          <span class="nav-tag">GYM OS</span>
+        </a>
+        <div class="nav-links">
+          <a href="#stats">Impact</a>
+          <a href="#pricing">Sponsorship</a>
+          <a href="#features">Features</a>
+          <a href="admin/index.html">Admin Portal</a>
+        </div>
+        <a href="#cta" class="btn">Book Demo</a>
+      </nav>
+
+      <div class="cloud cloud-l" data-par="-60">
+        <img class="drift-a"
+          src="assets/cloud-l.webp" srcset="assets/cloud-l-sm.webp 640w, assets/cloud-l.webp 1280w"
+          sizes="(max-width: 760px) 70vw, 44vw" width="1280" height="724" decoding="async"
+          alt="Cloud Left">
+      </div>
+
+      <div class="cloud cloud-r" data-par="-90">
+        <img class="drift-b"
+          src="assets/cloud-r.webp" srcset="assets/cloud-r-sm.webp 640w, assets/cloud-r.webp 1280w"
+          sizes="(max-width: 760px) 70vw, 44vw" width="1280" height="724" decoding="async"
+          alt="Cloud Right">
+      </div>
+
+      <h1 id="heroTitle" class="split">Run your entire gym<br>on <em>autopilot.</em></h1>
+
+      <p class="hero-tagline reveal">The unified platform for memberships, automated WhatsApp renewals, turnstile
+        attendance, and trainer management. Less manual work, faster growth.</p>
+
+      <div class="hero-badge-row reveal">
+        <span class="pulse-dot"></span>
+        <span><strong>Live Operations:</strong> 98.4% on-time renewals · 340+ daily check-ins · 0 manual calls
+          required</span>
+      </div>
+
+      <div class="hero-media">
+        <video id="heroVideo" muted loop playsinline preload="none" poster="assets/hero-poster.webp"
+          data-src="assets/hero.mp4"></video>
+      </div>
+
+      <div class="hero-glass" id="heroGlass"></div>
+    </section>
+
+    <!-- 4b. STATS -->
+    <section class="stats" id="stats">
+      <div class="sq-field" data-count="22"></div>
+
+      <div class="tree-wrap">
+        <img id="tree" class="tree"
+          src="assets/tree.webp" width="680" height="911" loading="lazy" decoding="async"
+          alt="Cherry Blossom Tree">
+      </div>
+
+      <div class="stats-inner">
+        <span class="pill reveal">Built for Gym Owners</span>
+        <h2 class="h2 split" style="margin-bottom: 18px;">Over 250,000+ workouts &<br>renewals on autopilot.</h2>
+
+        <div class="cards">
+          <div class="card" data-to="98" data-dec="0" data-suf="%">
+            <span class="card-label">On-Time WhatsApp Renewals</span>
+            <b>0%</b>
+          </div>
+          <div class="card" data-to="18" data-dec="0" data-suf=" hrs">
+            <span class="card-label">Staff Hours Saved / Week</span>
+            <b>0 hrs</b>
+          </div>
+          <div class="card" data-to="500" data-dec="0" data-suf="+">
+            <span class="card-label">Gyms & Fitness Studios</span>
+            <b>0+</b>
+          </div>
+          <div class="card" data-to="99.9" data-dec="1" data-suf="%">
+            <span class="card-label">Turnstile Check-In Uptime</span>
+            <b>0%</b>
+          </div>
+        </div>
+
+        <div class="cards-shadow"></div>
+
+        <div class="logos-wrap">
+          <div class="band" id="band"></div>
+          <div class="logos">
+            <div class="logo-item whatsapp">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#25D366">
+                <path
+                  d="M12.031 0C5.394 0 0 5.393 0 12.031c0 2.115.548 4.181 1.59 6.002L.071 24l6.104-1.488a11.968 11.968 0 0 0 5.856 1.52h.005c6.636 0 12.03-5.393 12.03-12.031C24.066 5.393 18.672 0 12.031 0zm-.018 21.654h-.004a9.99 9.99 0 0 1-5.093-1.393l-.365-.217-3.784.922.94-3.69-.239-.379a9.967 9.967 0 0 1-1.53-5.266c0-5.54 4.507-10.048 10.05-10.048 2.686 0 5.21 1.047 7.108 2.946a10.007 10.007 0 0 1 2.946 7.108c0 5.54-4.508 10.047-10.029 10.047z" />
+              </svg>
+              <span>WhatsApp Business</span>
+            </div>
+            <div class="logo-item stripe">
+              <svg width="36" height="16" viewBox="0 0 60 25" fill="currentColor">
+                <path
+                  d="M59.64 14.28c0-4.48-2.18-8.02-7.06-8.02-4.9 0-7.84 3.54-7.84 8 0 5.3 3.44 7.94 8.36 7.94 2.4 0 4.22-.54 5.6-1.38v-3.32c-1.38.74-2.92 1.18-4.78 1.18-1.92 0-3.6-.74-3.82-2.7h9.5c.02-.46.04-1.2.04-1.7zm-9.52-1.62c.16-1.78 1.34-2.6 2.5-2.6 1.12 0 2.3.82 2.46 2.6h-4.96zM35.12 6.54h-5.26v15.34h5.26V6.54zm-2.64-2.76c1.72 0 3.08-1.36 3.08-3.08 0-1.7-1.36-3.08-3.08-3.08-1.72 0-3.08 1.38-3.08 3.08 0 1.72 1.36 3.08 3.08 3.08zM24.8 8.68V6.54h-5.18v15.34h5.22v-8.84c1.2-1.56 3.24-1.26 3.9-1.02V6.62c-.7-.28-2.8-.72-3.94 2.06zM13.88 9.54c0-.98.82-1.38 2.16-1.38 1.94 0 4.4.6 6.34 1.66V4.4c-2.14-.86-4.32-1.18-6.34-1.18-5.32 0-8.86 2.78-8.86 7.42 0 7.24 9.94 6.08 9.94 9.22 0 1.16-1.02 1.54-2.46 1.54-2.16 0-4.94-.9-7.14-2.1v5.52c2.44 1.04 4.98 1.48 7.14 1.48 5.48 0 9.2-2.72 9.2-7.46 0-7.8-9.98-6.42-9.98-9.3z" />
+              </svg>
+              <span>Stripe</span>
+            </div>
+            <div class="logo-item upi">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L2 7l10 5 10-5-10-5zm0 8.5L4.5 7 12 3.5 19.5 7 12 10.5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+              </svg>
+              <span>UPI & NetBanking</span>
+            </div>
+            <div class="logo-item turnstile">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a10 10 0 0 0-7.07 17.07M12 6a6 6 0 0 0-4.24 10.24M12 10a2 2 0 0 0-1.41 3.41" />
+                <path d="M12 22a10 10 0 0 0 7.07-2.93M12 18a6 6 0 0 0 4.24-1.76M12 14a2 2 0 0 0 1.41-.59" />
+              </svg>
+              <span>Biometric Turnstiles</span>
+            </div>
+            <div class="logo-item applepay">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.42c.62-.75 1.04-1.8 0.92-2.85-.9.04-1.98.6-2.62 1.35-.56.65-1.05 1.7-0.92 2.71 1 .08 2.01-.46 2.62-1.21z" />
+              </svg>
+              <span>Apple Pay & GPay</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4c. PRODUCT SPONSORSHIP PACKS -->
+    <section class="pricing-plans-section" id="pricing">
+      <span id="loop" style="position: absolute; top: 0; left: 0; visibility: hidden;"></span>
+
+      <div class="pricing-header-wrap">
+        <h2 class="pricing-main-title">Product Sponsorship.<br><span class="pricing-title-italic">Pick your monthly
+            pack.</span></h2>
+        <p class="pricing-sub-desc">Every pack comes with set-up help and a 14-day free trial.</p>
+      </div>
+
+      <!-- 2 Cards Grid -->
+      <div class="pricing-cards-grid">
+
+        <!-- Card 1: Starter -->
+        <div class="p-card starter">
+          <div class="p-card-top">
+            <div class="p-card-header-row">
+              <h3 class="p-card-title">Starter Pack</h3>
+            </div>
+            <p class="p-card-desc">A single-room gym with the owner at the desk.</p>
+
+            <div class="p-card-price-row">
+              <span class="p-currency">₹</span><span class="p-amount">599</span>
+              <span class="p-interval">/ month</span>
+            </div>
+            <div class="p-subprice">Product sponsorship, pack of 8. About ₹75 per product.</div>
+
+            <div class="p-badges-row">
+              <span class="p-pill-badge">Pack of 8 products</span>
+              <span class="p-pill-badge">Up to 250 members</span>
+              <span class="p-pill-badge">2 staff logins</span>
+            </div>
+
+            <ul class="p-features-list">
+              <li><span class="p-check-icon">✓</span><span>8 sponsored products every month</span></li>
+              <li><span class="p-check-icon">✓</span><span>Members, plans, sales and receipts</span></li>
+              <li><span class="p-check-icon">✓</span><span>Dues and renewal lists</span></li>
+              <li><span class="p-check-icon">✓</span><span>Enquiries and the QR enquiry form</span></li>
+              <li><span class="p-check-icon">✓</span><span>Staff mobile app & member app</span></li>
+              <li><span class="p-check-icon">✓</span><span>Turnstiles & biometric door access</span></li>
+              <li><span class="p-check-icon">✓</span><span>Lockers and personal training</span></li>
+              <li><span class="p-check-icon">✓</span><span>Automated WhatsApp reminders & inbox</span></li>
+              <li><span class="p-check-icon">✓</span><span>Gym TV display & marketing designs</span></li>
+            </ul>
+          </div>
+
+          <a href="#cta" class="p-card-btn dark-btn">Book a demo</a>
+        </div>
+
+        <!-- Card 2: Pro (Dark Card) -->
+        <div class="p-card pro">
+          <div class="p-card-top">
+            <div class="p-card-header-row">
+              <h3 class="p-card-title">Pro Pack</h3>
+              <span class="popular-badge">Most popular</span>
+            </div>
+            <p class="p-card-desc">A premium gym that sells the experience.</p>
+
+            <div class="p-card-price-row">
+              <span class="p-currency">₹</span><span class="p-amount">1,169</span>
+              <span class="p-interval">/ month</span>
+            </div>
+            <div class="p-subprice">Product sponsorship, pack of 16. About ₹73 per product.</div>
+
+            <div class="p-badges-row">
+              <span class="p-pill-badge">Pack of 16 products</span>
+              <span class="p-pill-badge">Unlimited members</span>
+              <span class="p-pill-badge">Unlimited staff</span>
+            </div>
+
+            <ul class="p-features-list">
+              <li><span class="p-check-icon">✓</span><span>16 sponsored products every month</span></li>
+              <li><span class="p-check-icon">✓</span><span>Members, plans, sales and receipts</span></li>
+              <li><span class="p-check-icon">✓</span><span>Dues and renewal lists</span></li>
+              <li><span class="p-check-icon">✓</span><span>Enquiries and the QR enquiry form</span></li>
+              <li><span class="p-check-icon">✓</span><span>Staff mobile app & member app</span></li>
+              <li><span class="p-check-icon">✓</span><span>Turnstiles & biometric door access</span></li>
+              <li><span class="p-check-icon">✓</span><span>Lockers and personal training</span></li>
+              <li><span class="p-check-icon">✓</span><span>Automated WhatsApp reminders & inbox</span></li>
+              <li><span class="p-check-icon">✓</span><span>Gym TV display & marketing designs</span></li>
+            </ul>
+          </div>
+
+          <a href="#cta" class="p-card-btn lime-btn">Book a demo</a>
+        </div>
+
+      </div>
+
+      <p class="pricing-bottom-disclaimer">Prices are per branch, before 18% GST. Gyms registered for GST can claim it
+        back.</p>
+    </section>
+
+    <!-- 4c-2. COMPLETE FEATURES HUB -->
+    <section class="features" id="features">
+      <div class="features-head">
+        <span class="pill reveal">All-In-One Gym Management</span>
+        <h2 class="h2 split">Every tool to manage, automate,<br>and scale your gym.</h2>
+        <p class="reveal"
+          style="max-width: 620px; font-size: 14.5px; color: #353f24; line-height: 1.5; margin-top: 4px;">
+          Replace chaotic Excel files, manual registers, and missed payments. Petalyx connects memberships, automated
+          WhatsApp reminders, biometric turnstiles, and staff payroll into one unified command center.
+        </p>
+      </div>
+
+      <div class="features-grid">
+        <!-- Feature 1: Automated WhatsApp Reminders -->
+        <div class="feature-card">
+          <div>
+            <div class="feature-top">
+              <div class="feature-icon" style="background: #e1f7e6; color: #128c7e;">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M12.031 0C5.394 0 0 5.393 0 12.031c0 2.115.548 4.181 1.59 6.002L.071 24l6.104-1.488a11.968 11.968 0 0 0 5.856 1.52h.005c6.636 0 12.03-5.393 12.03-12.031C24.066 5.393 18.672 0 12.031 0zm-.018 21.654h-.004a9.99 9.99 0 0 1-5.093-1.393l-.365-.217-3.784.922.94-3.69-.239-.379a9.967 9.967 0 0 1-1.53-5.266c0-5.54 4.507-10.048 10.05-10.048 2.686 0 5.21 1.047 7.108 2.946a10.007 10.007 0 0 1 2.946 7.108c0 5.54-4.508 10.047-10.029 10.047z" />
+                </svg>
+              </div>
+              <span class="pill" style="font-size: 10px; background: #e0f6e6; color: #15803d;">98% Open Rate</span>
+            </div>
+            <h3>Automated WhatsApp Reminders</h3>
+            <p>Send personalized renewal reminders 7, 3, and 1 day before expiration with 1-click UPI and card payment
+              links. Stop awkward collection calls forever.</p>
+            <div class="wa-preview-box">
+              <div class="wa-header">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="#25d366">
+                  <path
+                    d="M12.031 0C5.394 0 0 5.393 0 12.031c0 2.115.548 4.181 1.59 6.002L.071 24l6.104-1.488a11.968 11.968 0 0 0 5.856 1.52h.005c6.636 0 12.03-5.393 12.03-12.031C24.066 5.393 18.672 0 12.031 0z" />
+                </svg>
+                <span>Petalyx Auto-Renew Bot</span>
+                <span style="font-size: 10px; color: #777; margin-left: auto;">Delivered</span>
+              </div>
+              <div class="wa-bubble">
+                <p>Hi Alex! 👋 Your <strong>Gold Annual Plan</strong> at IronPulse Gym expires in <strong>3
+                    days</strong> (Nov 14).</p>
+                <p style="margin-top: 4px; font-size: 11px; color: #555;">Tap below to renew with your loyal member
+                  discount:</p>
+                <a href="#cta" class="wa-btn">Renew Now · ₹1,799 / mo</a>
+              </div>
+            </div>
+          </div>
+          <div class="feature-badge-tag">⚡ Zero Manual Follow-ups Needed</div>
+        </div>
+
+        <!-- Feature 2: Smart Attendance & Biometric Access -->
+        <div class="feature-card">
+          <div>
+            <div class="feature-top">
+              <div class="feature-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M12 2a10 10 0 0 0-7.07 17.07M12 6a6 6 0 0 0-4.24 10.24M12 10a2 2 0 0 0-1.41 3.41" />
+                  <path d="M12 22a10 10 0 0 0 7.07-2.93M12 18a6 6 0 0 0 4.24-1.76M12 14a2 2 0 0 0 1.41-.59" />
+                </svg>
+              </div>
+              <span class="pill" style="font-size: 10px;">Instant Sync</span>
+            </div>
+            <h3>QR & Biometric Attendance</h3>
+            <p>Connects directly with turnstiles, biometric scanners, and member phone QR codes. Restricts entry for
+              overdue fees and records live floor attendance.</p>
+            <div class="att-preview-box">
+              <div class="att-row">
+                <div><strong>Priya Sharma</strong> <span style="color:#777;">(Gold 1-Yr)</span></div>
+                <span class="att-status granted">✓ Access Granted</span>
+              </div>
+              <div class="att-row">
+                <div><strong>Marcus Vance</strong> <span style="color:#777;">(Fee Expired)</span></div>
+                <span class="att-status denied">✕ Denied · WhatsApp Sent</span>
+              </div>
+              <div class="att-row">
+                <div><strong>Liam Chen</strong> <span style="color:#777;">(Daily Pass)</span></div>
+                <span class="att-status granted">✓ Access Granted</span>
+              </div>
+            </div>
+          </div>
+          <div class="feature-badge-tag">🔒 Eliminates Unauthorized Entry</div>
+        </div>
+
+        <!-- Feature 3: Memberships & Auto-Billing -->
+        <div class="feature-card">
+          <div>
+            <div class="feature-top">
+              <div class="feature-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <rect x="2" y="5" width="20" height="14" rx="3" />
+                  <line x1="2" y1="10" x2="22" y2="10" />
+                </svg>
+              </div>
+              <span class="pill" style="font-size: 10px;">Recurring</span>
+            </div>
+            <h3>Memberships & One-Click Billing</h3>
+            <p>Configure custom plans: monthly auto-debit, quarterly, annual, student packages, and personal training
+              packs. Instant GST-compliant receipts and invoices.</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px;">
+              <span class="pill" style="background:#eaf2d7;">Monthly Auto-Pay</span>
+              <span class="pill" style="background:#eaf2d7;">Couple Packages</span>
+              <span class="pill" style="background:#eaf2d7;">Day Passes</span>
+              <span class="pill" style="background:#eaf2d7;">Freeze / Pause Rules</span>
+            </div>
+          </div>
+          <div class="feature-badge-tag">💳 Auto-Debit & Direct Payment Links</div>
+        </div>
+
+        <!-- Feature 4: Trainer Management & Payouts -->
+        <div class="feature-card">
+          <div>
+            <div class="feature-top">
+              <div class="feature-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <circle cx="12" cy="7" r="4" />
+                  <path d="M5.5 21v-2a6.5 6.5 0 0 1 13 0v2" />
+                </svg>
+              </div>
+              <span class="pill" style="font-size: 10px;">Staff Ops</span>
+            </div>
+            <h3>Trainer Management & Payouts</h3>
+            <p>Assign clients to personal trainers, track session balances in real time, monitor trainer attendance, and
+              calculate commission payouts automatically.</p>
+            <div class="att-preview-box">
+              <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px;">
+                <span><strong>Coach Maya Roy</strong> (Senior PT)</span>
+                <span style="color: var(--olive); font-weight: 600;">22/25 Sessions</span>
+              </div>
+              <div style="background: #e1eacc; border-radius: 999px; height: 6px; overflow: hidden;">
+                <div style="background: var(--green); width: 88%; height: 100%;"></div>
+              </div>
+              <div
+                style="font-size: 11px; color: #555; margin-top: 8px; display: flex; justify-content: space-between;">
+                <span>Active Clients: 6</span>
+                <span style="font-weight: 600; color: #232c0b;">Earned: ₹24,800</span>
+              </div>
+            </div>
+          </div>
+          <div class="feature-badge-tag">⏱️ Automated PT Balance & Commissions</div>
+        </div>
+
+        <!-- Feature 5: Member Engagement & Retention -->
+        <div class="feature-card">
+          <div>
+            <div class="feature-top">
+              <div class="feature-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path
+                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                </svg>
+              </div>
+              <span class="pill" style="font-size: 10px; background:#fef3c7; color:#92400e;">Retention</span>
+            </div>
+            <h3>Member Engagement & Retention</h3>
+            <p>Smart alerts spot members who haven't visited in 7 days. Automated WhatsApp messages re-engage them
+              before they churn, boosting renewals by over 30%.</p>
+            <div class="wa-preview-box" style="background:#faf8f2; border-color:#e8e4d3;">
+              <div
+                style="display: flex; align-items: center; gap: 6px; color: #b45309; font-weight: 600; font-size: 11px;">
+                <span>⚡ Re-engagement Trigger</span>
+              </div>
+              <p style="font-size: 11.5px; color: #333; margin-top: 5px; line-height: 1.4;">
+                "Rahul hasn't visited in 8 days. Petalyx sent an automated friendly check-in: <em>'We miss you at the
+                  gym! Come crush your workout this evening.'</em>"
+              </p>
+            </div>
+          </div>
+          <div class="feature-badge-tag">📈 Reduces Member Churn by 32%</div>
+        </div>
+
+        <!-- Feature 6: Real-time Owner Dashboard -->
+        <div class="feature-card">
+          <div>
+            <div class="feature-top">
+              <div class="feature-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <path d="M3 9h18" />
+                  <path d="M9 21V9" />
+                </svg>
+              </div>
+              <span class="pill" style="font-size: 10px;">Analytics</span>
+            </div>
+            <h3>Owner's 360° Command Center</h3>
+            <p>Track cash vs online reconciliations, new admissions, upcoming renewals, and attendance trends in real
+              time. Full multi-branch support from one login.</p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px;">
+              <div
+                style="background:#fff; border:1px solid #e1e8d4; border-radius:12px; padding:10px; text-align:center;">
+                <div style="font-size:10px; color:#666;">Month's Collections</div>
+                <div style="font-size:15px; font-weight:700; color:var(--ink); margin-top:2px;">₹5,42,800</div>
+              </div>
+              <div
+                style="background:#fff; border:1px solid #e1e8d4; border-radius:12px; padding:10px; text-align:center;">
+                <div style="font-size:10px; color:#666;">Expiring This Week</div>
+                <div style="font-size:15px; font-weight:700; color:var(--olive); margin-top:2px;">24 (21 Paid)</div>
+              </div>
+            </div>
+          </div>
+          <div class="feature-badge-tag">📊 Mobile & Desktop Live Access</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4d. CTA -->
+    <section class="cta" id="cta">
+      <div class="sq-field" data-count="16"></div>
+
+      <div class="cta-img">
+        <img id="ctaImg" alt="Moonlit cherry blossom valley"
+          src="assets/cta.webp" srcset="assets/cta-sm.webp 960w, assets/cta.webp 1920w" sizes="100vw" width="1920" height="823"
+          loading="lazy" decoding="async">
+      </div>
+
+      <div class="petals" id="petals"></div>
+
+      <div class="cta-card" id="ctaCard">
+        <span class="pill">Start Automating Today</span>
+        <h2 class="h2 split">Stop chasing gym fees.<br>Start scaling your business.</h2>
+        <p class="reveal">Join 500+ gym owners who run their entire membership, attendance, WhatsApp renewals, and
+          trainer payouts on Petalyx. Setup takes 15 minutes.</p>
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 10px;">
+          <a href="#hero" class="btn reveal" style="padding: 0 24px; height: 42px; font-size: 14px;">Book a Free
+            Demo</a>
+          <a href="#features" class="btn reveal"
+            style="background: rgba(255, 255, 255, 0.85); color: var(--ink); border: 1px solid rgba(0,0,0,0.12); box-shadow: none; padding: 0 20px; height: 42px; font-size: 14px;">Explore
+            All Features</a>
+        </div>
+        <div
+          style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 20px; font-size: 12px; color: #2e3816; font-weight: 500;">
+          <span>✓ 14-day free trial</span>
+          <span>✓ Free data migration from Excel</span>
+          <span>✓ Works with existing turnstiles</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4e. FOOTER -->
+    <footer id="footer">
+      <div class="f-logo-wrap">
+        <svg class="f-logo" viewBox="0 0 80 80" width="72" height="72" aria-label="Petalyx">
+          <circle id="fRing" cx="40" cy="40" r="37" fill="none" stroke="#111" stroke-width="2.4" stroke-dasharray="233"
+            stroke-dashoffset="233" transform="rotate(-90 40 40)" />
+          <circle class="fdot" cx="22" cy="40" r="4.5" fill="#111" />
+          <circle class="fdot" cx="40" cy="40" r="4.5" fill="#111" />
+          <circle class="fdot" cx="58" cy="40" r="4.5" fill="#111" />
+          <path id="fMark" d="M33 53 43 31 56 53" fill="none" stroke="#111" stroke-width="10" stroke-linecap="round"
+            stroke-linejoin="round" stroke-dasharray="60" stroke-dashoffset="60" />
+        </svg>
+      </div>
+
+      <nav class="f-links">
+        <a href="#stats">Impact</a>
+        <span>·</span>
+        <a href="#pricing">Sponsorship</a>
+        <span>·</span>
+        <a href="#features">WhatsApp Engine</a>
+        <span>·</span>
+        <a href="#features">Attendance</a>
+        <span>·</span>
+        <a href="#features">Trainer Management</a>
+        <span>·</span>
+        <a href="#cta">Book Demo</a>
+        <span>·</span>
+        <a href="admin/index.html">Admin Portal</a>
+      </nav>
+
+      <div class="f-social">
+        <a href="#" aria-label="X (Twitter)">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+          </svg>
+        </a>
+        <a href="#" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+          </svg>
+        </a>
+        <a href="#" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="f-copy">© 2026 Petalyx Gym Management Software. All rights reserved. Reducing manual work and powering
+        gym operations.</div>
+    </footer>
+
+  </div>
+
+  <!-- Scripts -->
+  <script>
+    // Runs once the deferred libraries above are ready; the page is already readable by then
+    document.addEventListener("DOMContentLoaded", function () {
+      "use strict";
+      startHeroVideo();
+      if (!window.gsap || !window.ScrollTrigger || !window.Lenis) return;
+
+      // 1) Setup & Variables
+      gsap.registerPlugin(ScrollTrigger);
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const isMobile = window.innerWidth <= 760;
+
+      // Ensure view starts at top on initial load
+      if ("scrollRestoration" in history) {
+        history.scrollRestoration = "manual";
+      }
+      window.scrollTo(0, 0);
+
+      // 2) Word Splitter for .split elements
+      function splitWords(el) {
+        function processNode(node) {
+          if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.nodeValue;
+            if (!text) return null;
+            const tokens = text.split(/(\s+)/);
+            const frag = document.createDocumentFragment();
+            tokens.forEach(tok => {
+              if (!tok) return;
+              if (/^\s+$/.test(tok)) {
+                frag.appendChild(document.createTextNode(tok));
+              } else {
+                const span = document.createElement("span");
+                span.className = "w";
+                span.textContent = tok;
+                frag.appendChild(span);
+              }
+            });
+            return frag;
+          } else if (node.nodeType === Node.ELEMENT_NODE) {
+            if (node.tagName.toLowerCase() === "br") {
+              return node.cloneNode();
+            }
+            const clone = node.cloneNode(false);
+            Array.from(node.childNodes).forEach(child => {
+              const res = processNode(child);
+              if (res) clone.appendChild(res);
+            });
+            return clone;
+          }
+          return null;
+        }
+
+        const nodes = Array.from(el.childNodes);
+        el.innerHTML = "";
+        nodes.forEach(n => {
+          const res = processNode(n);
+          if (res) el.appendChild(res);
+        });
+      }
+
+      document.querySelectorAll(".split").forEach(splitWords);
+
+      // 3) .sq-field Generator
+      document.querySelectorAll(".sq-field").forEach(field => {
+        const count = parseInt(field.getAttribute("data-count") || "20", 10);
+        for (let i = 0; i < count; i++) {
+          const col = Math.floor(Math.random() * 30);
+          const row = Math.floor(Math.random() * 6);
+          const sq = document.createElement("div");
+          sq.className = "grid-sq";
+          sq.style.width = "46px";
+          sq.style.height = "46px";
+          sq.style.left = (col * 48 - 10) + "px";
+          sq.style.top = (row * 48 + 6) + "px";
+          field.appendChild(sq);
+
+          sq.classList.add("pulse-sq");
+          sq.style.animationDelay = -gsap.utils.random(0, 4) + "s";
+        }
+      });
+
+      // 4) Hero Glass Squares
+      const heroGlassContainer = document.getElementById("heroGlass");
+      if (heroGlassContainer) {
+        const glassCoords = [
+          [3, 64], [3, 71], [6.5, 71], [10, 71], [3, 78], [-1, 70],
+          [45.5, 76], [49, 80], [49, 76], [52.5, 76],
+          [86, 58], [86, 67], [82, 76], [89.5, 76], [86, 84]
+        ];
+
+        glassCoords.forEach(([x, y], idx) => {
+          if (isMobile && idx % 2 === 1) return;
+          const sq = document.createElement("div");
+          sq.className = "glass";
+          sq.style.left = x + "%";
+          sq.style.top = y + "%";
+          sq.style.aspectRatio = "1";
+
+          if (x > 40 && x < 60) {
+            sq.style.width = "clamp(28px, 3.4vw, 44px)";
+          } else {
+            sq.style.width = "clamp(36px, 5.4vw, 74px)";
+          }
+          heroGlassContainer.appendChild(sq);
+
+          sq.classList.add("pulse-sq");
+          sq.style.setProperty("--from", 1);
+          sq.style.setProperty("--to", 0.15);
+          sq.style.animationDelay = -gsap.utils.random(0, 4) + "s";
+        });
+      }
+
+      // 5) Falling Petals Generator
+      const petalsContainer = document.getElementById("petals");
+      if (petalsContainer) {
+        for (let i = 0; i < 18; i++) {
+          const petal = document.createElement("span");
+          petal.className = "petal";
+          const left = gsap.utils.random(0, 100);
+          const dx = gsap.utils.random(-80, 80);
+          const duration = gsap.utils.random(9, 18);
+          const delay = -gsap.utils.random(0, 15);
+          const scale = gsap.utils.random(0.6, 1.4);
+
+          petal.style.left = left + "%";
+          petal.style.setProperty("--dx", dx + "px");
+          petal.style.setProperty("--scale", scale.toFixed(2));
+          petal.style.animationDuration = duration.toFixed(1) + "s";
+          petal.style.animationDelay = delay.toFixed(1) + "s";
+          petalsContainer.appendChild(petal);
+        }
+      }
+
+      // 6) Lenis Smooth Scroll
+      const lenis = new Lenis({
+        duration: 1.25,
+        easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true
+      });
+
+      lenis.on("scroll", ScrollTrigger.update);
+      gsap.ticker.add(time => {
+        lenis.raf(time * 1000);
+      });
+      gsap.ticker.lagSmoothing(0);
+
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+          const id = this.getAttribute("href");
+          if (id && id !== "#") {
+            const target = document.querySelector(id);
+            if (target) {
+              e.preventDefault();
+              lenis.scrollTo(target, { duration: 1.6 });
+            }
+          }
+        });
+      });
+
+      // 7) Pause looping animations and the video while their section is off screen
+      const heroVideo = document.getElementById("heroVideo");
+      const visibility = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          entry.target.classList.toggle("offscreen", !entry.isIntersecting);
+          if (entry.target.id === "hero" && heroVideo && heroVideo.src) {
+            if (entry.isIntersecting) heroVideo.play().catch(() => { });
+            else heroVideo.pause();
+          }
+        });
+      });
+      document.querySelectorAll("#hero, #stats, #cta").forEach(el => visibility.observe(el));
+
+      setupScroll();
+
+      // 8) SCROLL INTERACTIONS
+      function setupScroll() {
+        // Hero Parallax Scrub
+        const heroTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: "#hero",
+            start: "top top",
+            end: "bottom top",
+            scrub: true
+          }
+        });
+
+        heroTl.to("#heroTitle, .hero-tagline", { yPercent: -60, ease: "none" }, 0);
+        heroTl.to(".hero-badge-row", { opacity: 0, y: 30, ease: "none" }, 0);
+        document.querySelectorAll("#hero [data-par]").forEach(el => {
+          const par = parseFloat(el.getAttribute("data-par") || "0");
+          heroTl.to(el, { y: par * 2, ease: "none" }, 0);
+        });
+        heroTl.to(".hero-media", { yPercent: 8, ease: "none" }, 0);
+
+        // General .reveal elements
+        document.querySelectorAll(".reveal:not(#hero .reveal)").forEach(el => {
+          gsap.from(el, {
+            opacity: 0,
+            y: 16,
+            duration: 0.8,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 85%"
+            }
+          });
+        });
+
+        // Word reveal for .split in stats, loop, features, cta
+        document.querySelectorAll("#stats .split, #loop .split, #features .split, #cta .split").forEach(splitEl => {
+          const words = splitEl.querySelectorAll(".w");
+          if (words.length) {
+            gsap.from(words, {
+              opacity: 0,
+              y: 22,
+              filter: "blur(8px)",
+              duration: 0.9,
+              stagger: 0.06,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: splitEl,
+                start: "top 80%"
+              }
+            });
+          }
+        });
+
+        // Feature cards reveal
+        gsap.from(".feature-card", {
+          y: 35,
+          opacity: 0,
+          duration: 0.85,
+          stagger: 0.08,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: ".features-grid",
+            start: "top 80%"
+          }
+        });
+
+        // Counter Cards Helper
+        const cards = document.querySelectorAll(".card");
+        function setCounters(p) {
+          cards.forEach(card => {
+            const valEl = card.querySelector("b");
+            if (!valEl) return;
+            const to = parseFloat(card.getAttribute("data-to") || "0");
+            const dec = parseInt(card.getAttribute("data-dec") || "0", 10);
+            const suf = card.getAttribute("data-suf") || "";
+            valEl.textContent = (to * p).toFixed(dec) + suf;
+          });
+        }
+
+        // Responsive MatchMedia
+        const mm = gsap.matchMedia();
+
+        // Desktop Stats (≥ 901px): Pin stats, scrub tree and counters
+        mm.add("(min-width: 901px)", () => {
+          gsap.from(".card", {
+            y: 40,
+            opacity: 0,
+            stagger: 0.08,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: ".cards",
+              start: "top 70%"
+            }
+          });
+
+          const statsTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: "#stats",
+              start: "top top",
+              end: "+=120%",
+              pin: true,
+              scrub: 1
+            }
+          });
+
+          const proxy = { p: 0 };
+          statsTl.to(proxy, {
+            p: 1,
+            ease: "none",
+            onUpdate: () => setCounters(proxy.p)
+          }, 0);
+
+          statsTl.fromTo("#tree",
+            { yPercent: 75 },
+            { yPercent: 6, ease: "none" },
+            0
+          );
+        });
+
+        // Tablet & Mobile Stats (≤ 900px): Simple scroll, no pin
+        mm.add("(max-width: 900px)", () => {
+          gsap.from(".card", {
+            y: 30,
+            opacity: 0,
+            stagger: 0.08,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: ".cards",
+              start: "top 85%"
+            }
+          });
+
+          const proxyM = { p: 0 };
+          gsap.to(proxyM, {
+            p: 1,
+            duration: 2,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: ".cards",
+              start: "top 80%",
+              once: true
+            },
+            onUpdate: () => setCounters(proxyM.p)
+          });
+
+          gsap.fromTo("#tree",
+            { yPercent: 40 },
+            {
+              yPercent: 0,
+              ease: "none",
+              scrollTrigger: {
+                trigger: "#stats",
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true
+              }
+            }
+          );
+        });
+
+        // Desktop Loop Accordion (≥ 761px)
+        mm.add("(min-width: 761px)", () => {
+          const panels = document.querySelectorAll(".panel");
+
+          function activatePanel(targetPanel) {
+            if (!targetPanel || targetPanel.classList.contains("is-active")) return;
+            panels.forEach(p => {
+              const isActive = (p === targetPanel);
+              p.classList.toggle("is-active", isActive);
+              p.setAttribute("aria-expanded", isActive ? "true" : "false");
+            });
+          }
+
+          panels.forEach(panel => {
+            panel.addEventListener("mouseenter", () => activatePanel(panel));
+            panel.addEventListener("focus", () => activatePanel(panel));
+            panel.addEventListener("click", () => activatePanel(panel));
+          });
+
+          gsap.from(".panel-in", {
+            y: 120,
+            opacity: 0,
+            duration: 1.1,
+            stagger: 0.12,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: "#loop",
+              start: "top 60%"
+            }
+          });
+
+          gsap.to(".loop-cloud", {
+            x: 60,
+            ease: "none",
+            scrollTrigger: {
+              trigger: "#loop",
+              start: "top bottom",
+              end: "bottom top",
+              scrub: true
+            }
+          });
+        });
+
+        // Mobile Loop (≤ 760px)
+        mm.add("(max-width: 760px)", () => {
+          const panels = document.querySelectorAll(".panel");
+          panels.forEach(panel => {
+            gsap.from(panel.children, {
+              y: 40,
+              opacity: 0,
+              duration: 0.9,
+              stagger: 0.1,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: panel,
+                start: "top 85%"
+              }
+            });
+          });
+        });
+
+        // CTA Section Animations
+        gsap.fromTo("#ctaImg",
+          { yPercent: -12 },
+          {
+            yPercent: 0,
+            ease: "none",
+            scrollTrigger: {
+              trigger: "#cta",
+              start: "top bottom",
+              end: "bottom bottom",
+              scrub: true
+            }
+          }
+        );
+
+        gsap.from("#ctaCard", {
+          y: 80,
+          scale: 0.94,
+          opacity: 0,
+          filter: "blur(10px)",
+          duration: 1.2,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: "#cta",
+            start: "top 60%"
+          }
+        });
+
+        // Footer Logo Animation Sequence
+        const fDots = document.querySelectorAll(".fdot");
+        const footerTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: "#footer",
+            start: "top 92%"
+          }
+        });
+
+        footerTl
+          .to(fDots, {
+            y: -8,
+            duration: 0.25,
+            stagger: 0.08,
+            yoyo: true,
+            repeat: 3,
+            ease: "sine.inOut"
+          })
+          .to(fDots, {
+            attr: { cx: 27, cy: 50 },
+            y: 0,
+            duration: 0.45,
+            ease: "power3.inOut"
+          })
+          .to([fDots[1], fDots[2]], {
+            opacity: 0,
+            duration: 0.1
+          })
+          .to("#fMark", {
+            strokeDashoffset: 0,
+            duration: 0.6,
+            ease: "power3.out"
+          }, "-=0.05")
+          .to(fDots[0], {
+            attr: { r: 5.5 },
+            duration: 0.6,
+            ease: "back.out(3)"
+          }, "<")
+          .to("#fRing", {
+            strokeDashoffset: 0,
+            duration: 0.9,
+            ease: "power2.inOut"
+          }, "-=0.3");
+
+        // Refresh triggers on setup and window load
+        ScrollTrigger.refresh();
+        window.addEventListener("load", () => {
+          ScrollTrigger.refresh();
+        });
+      }
+
+    });
+
+    // The hero video is decorative: the poster shows first, the video loads after everything else
+    function startHeroVideo() {
+      const video = document.getElementById("heroVideo");
+      const saveData = navigator.connection && navigator.connection.saveData;
+      if (!video || saveData || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const start = () => {
+        video.src = video.dataset.src;
+        if (window.scrollY < window.innerHeight) video.play().catch(() => { });
+      };
+      if (document.readyState === "complete") start();
+      else window.addEventListener("load", start, { once: true });
+    }
+  </script>
+</body>
+
+</html>
