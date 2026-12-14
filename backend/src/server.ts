@@ -8,7 +8,7 @@ import path from 'path';
 
 import { initRedis } from './utils/redis';
 import { ensureAccountTables } from './utils/accountDb';
-import { hasDatabaseConfig, healthCheck as checkDbHealth } from './utils/dbPool';
+import { describeDatabaseConfig, hasDatabaseConfig, healthCheck as checkDbHealth, lastDatabaseError } from './utils/dbPool';
 import authRoutes from './routes/auth';
 import protectedRoutes from './routes/protected';
 import accountRoutes from './routes/account';
@@ -90,6 +90,8 @@ app.get('/health/db', noCache, async (_req, res) => {
       success: false,
       database: 'disconnected',
       message: 'Failed to reach Supabase/PostgreSQL database.',
+      errorCode: lastDatabaseError,
+      config: describeDatabaseConfig(),
     });
     return;
   }

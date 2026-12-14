@@ -211,12 +211,37 @@ export async function closePool(): Promise<void> {
 /**
  * Health check for database
  */
+/**
+ * Safe connection details for the health endpoint: which setting is used, the kind of host,
+ * and the error code. Never includes the address, user name or password.
+ */
+export function describeDatabaseConfig() {
+  const names = ['DATABASE_URL', 'POSTGRES_URL', 'SUPABASE_DB_URL', 'DIRECT_URL', 'POSTGRES_URL_NON_POOLING'];
+  const source = names.find((name) => process.env[name]);
+  if (!source) return { source: process.env.POSTGRES_HOST || process.env.PGHOST || process.env.DB_HOST ? 'host variables' : 'none' };
+  try {
+    const url = new URL(process.env[source] as string);
+    return {
+      source,
+      host: url.hostname.includes('pooler.') ? 'pooler' : url.hostname.startsWith('db.') ? 'direct (IPv6 only on Supabase)' : 'other',
+      port: url.port || '5432',
+      passwordPlaceholder: /YOUR-PASSWORD/i.test(decodeURIComponent(url.password)),
+    };
+  } catch {
+    return { source, host: 'not a valid URL' };
+  }
+}
+
+export let lastDatabaseError: string | undefined;
+
 export async function healthCheck(): Promise<boolean> {
   try {
     await query('SELECT 1');
     return true;
   } catch (error) {
     console.error('Database health check failed:', error);
+    const err = error as { code?: string };
+    lastDatabaseError = err.code || 'unknown';
     return false;
   }
 }
